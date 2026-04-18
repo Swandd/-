@@ -38,7 +38,7 @@ public class Fridge : MonoBehaviour
         else
         {
             if (statusText != null) statusText.text = "Ошибка: это не контейнер";
-            Debug.Log("Объект не является контейнером (или это горшок)");
+            Debug.Log("Объект не является контейнером");
         }
     }
 

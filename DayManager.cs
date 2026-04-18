@@ -6,11 +6,13 @@ public class DayManager : MonoBehaviour
     public static DayManager Instance;
 
     public int currentDay = 1;
+    public bool isDayCompleted = false;
     public List<PlantData> allPlants;
     public GardenPlot[] plots;
 
+    public bool[] plotHasGrownPlant = new bool[9]; // для 9 участков
+
     private PlantData todaysPlant;
-    private bool isDayCompleted = false;
 
     void Awake()
     {
@@ -22,6 +24,39 @@ public class DayManager : MonoBehaviour
 
     void Start()
     {
+        // Загрузка дня
+        if (PlayerPrefs.HasKey("CurrentDay"))
+        {
+            currentDay = PlayerPrefs.GetInt("CurrentDay");
+            Debug.Log($"Загружен сохранённый день: {currentDay}");
+        }
+        else
+        {
+            PlayerPrefs.SetInt("CurrentDay", currentDay);
+            PlayerPrefs.Save();
+            Debug.Log($"Используется день из инспектора: {currentDay}");
+        }
+
+        // Загрузка состояния участков
+        for (int i = 0; i < plotHasGrownPlant.Length; i++)
+        {
+            plotHasGrownPlant[i] = PlayerPrefs.GetInt($"PlotGrown_{i}", 0) == 1;
+        }
+
+        // Восстанавливаем взрослые растения на уже выращенных участках
+        for (int i = 0; i < plots.Length; i++)
+        {
+            if (plots[i] != null && plotHasGrownPlant[i])
+            {
+                PlantData plant = allPlants.Find(p => p.dayToPlant == i + 2);
+                if (plant != null && plant.grownPlantPrefab != null)
+                {
+                    Instantiate(plant.grownPlantPrefab, plots[i].transform.position + Vector3.up * 0.2f, Quaternion.identity);
+                    plots[i].DisablePlot(); // отключаем сорняки и калитку
+                }
+            }
+        }
+
         if (allPlants == null || allPlants.Count == 0)
         {
             Debug.LogError("DayManager: список allPlants не заполнен!");
@@ -31,6 +66,7 @@ public class DayManager : MonoBehaviour
         if (currentDay == 1)
         {
             Debug.Log("День 1: обучение");
+            isDayCompleted = true;
         }
         else
         {
@@ -44,19 +80,14 @@ public class DayManager : MonoBehaviour
         if (todaysPlant != null)
         {
             Debug.Log($"Задание дня {currentDay}: {todaysPlant.plantName}");
-            if (todaysPlant.taskVoice == null)
-                Debug.LogWarning($"У {todaysPlant.plantName} нет аудио (taskVoice)");
 
             int plotIndex = currentDay - 2;
-            if (plotIndex >= 0 && plotIndex < plots.Length)
+            if (plotIndex >= 0 && plotIndex < plots.Length && plots[plotIndex] != null && !plotHasGrownPlant[plotIndex])
             {
-                plots[plotIndex].gameObject.SetActive(true);
                 plots[plotIndex].AssignPlant(todaysPlant);
+                plots[plotIndex].ActivatePlot();
+                plots[plotIndex].gameObject.SetActive(true);
             }
-        }
-        else
-        {
-            Debug.LogError($"Нет растения с dayToPlant = {currentDay}. Проверьте PlantData.");
         }
         isDayCompleted = false;
     }
@@ -74,14 +105,7 @@ public class DayManager : MonoBehaviour
     {
         if (currentDay == 1)
         {
-            if (TutorialManager.Instance != null && TutorialManager.Instance.IsTutorialComplete)
-            {
-                NextDay();
-            }
-            else
-            {
-                Debug.Log("Сначала выполни все задания обучения!");
-            }
+            NextDay();
         }
         else if (currentDay >= 2 && currentDay <= 10)
         {
@@ -94,26 +118,32 @@ public class DayManager : MonoBehaviour
                 Debug.Log("Ты ещё не посадил сегодняшнее растение!");
             }
         }
+        else
+        {
+            Debug.Log("Игра завершена! Спасибо за игру.");
+        }
     }
 
     private void NextDay()
     {
         currentDay++;
-        if (currentDay <= 10)
+        PlayerPrefs.SetInt("CurrentDay", currentDay);
+        PlayerPrefs.Save();
+        Debug.Log($"Переход на день {currentDay}");
+    }
+
+    public void MarkPlotAsGrown(int plotIndex)
+    {
+        if (plotIndex >= 0 && plotIndex < plotHasGrownPlant.Length && !plotHasGrownPlant[plotIndex])
         {
-            SetDailyTask();
-        }
-        else
-        {
-            Debug.Log("Поздравляю! Ты вырастил все растения!");
+            plotHasGrownPlant[plotIndex] = true;
+            PlayerPrefs.SetInt($"PlotGrown_{plotIndex}", 1);
+            PlayerPrefs.Save();
         }
     }
 
     public AudioClip GetCurrentTaskVoice()
     {
-        if (todaysPlant != null)
-            return todaysPlant.taskVoice;
-        else
-            return null;
+        return todaysPlant != null ? todaysPlant.taskVoice : null;
     }
 }

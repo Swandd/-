@@ -2,8 +2,8 @@ using UnityEngine;
 
 public class SoilItem : MonoBehaviour
 {
-    public SoilType soilType; // выберите в инспекторе: Chernozem, Sand, LimestoneMeal, ForestHumus, Charcoal, BogPeat, RiverSilt
-    public int parts = 1;     // количество частей (для рецептов)
+    public SoilType soilType; //  Chernozem, Sand, LimestoneMeal, ForestHumus, Charcoal, BogPeat, RiverSilt
+    public int parts = 1;
 
     private void OnCollisionEnter(Collision collision)
     {

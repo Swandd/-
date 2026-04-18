@@ -4,7 +4,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 public class PlantTrigger : MonoBehaviour
 {
-    public float holdTime = 3f; // сколько секунд нужно удерживать горшок над участком
+    public float holdTime = 3f;
 
     private PotMemory potMemory;
     private XRGrabInteractable grab;
@@ -20,11 +20,9 @@ public class PlantTrigger : MonoBehaviour
 
     void Update()
     {
-        // Если горшок в руке, есть активный участок, есть семечко и не обрабатываем
         if (grab != null && grab.isSelected && currentPlot != null && potMemory != null && potMemory.hasSeed && !isProcessing)
         {
             timer += Time.deltaTime;
-            // Здесь можно обновлять визуальный индикатор (например, заполняющийся круг)
             if (timer >= holdTime)
             {
                 isProcessing = true;

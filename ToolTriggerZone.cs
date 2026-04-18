@@ -2,63 +2,65 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
+public enum ToolAction { Rake, DigHole, Water }
+
 public class ToolTriggerZone : MonoBehaviour
 {
-    public GardenTool.ToolAction action; // задать в инспекторе
-    public float holdTime = 2f; // сколько секунд нужно удерживать инструмент на участке
-    public GameObject progressCirclePrefab; // кружок-индикатор (можно сделать UI)
+    public ToolAction action;
+    public float holdTime = 5f;
 
     private GardenPlot currentPlot = null;
     private float timer = 0f;
     private bool isProcessing = false;
-    private GameObject progressInstance;
     private XRGrabInteractable grab;
+    private GameObject toolRoot; // РєРѕСЂРЅРµРІРѕР№ РѕР±СЉРµРєС‚ РёРЅСЃС‚СЂСѓРјРµРЅС‚Р°
 
     void Start()
     {
         grab = GetComponentInParent<XRGrabInteractable>();
+        if (grab != null)
+            toolRoot = grab.gameObject; // РѕР±СЉРµРєС‚ СЃ XRGrabInteractable
+        else
+            Debug.LogError("ToolTriggerZone: РЅРµ РЅР°Р№РґРµРЅ XRGrabInteractable!");
     }
 
     void Update()
     {
         if (currentPlot != null && grab != null && grab.isSelected)
         {
-            // Инструмент в руке и находится над участком
             timer += Time.deltaTime;
-            // Обновляем индикатор (если есть)
-            if (progressInstance != null)
-            {
-                // Можно обновлять шкалу или просто держать
-            }
             if (timer >= holdTime && !isProcessing)
             {
                 isProcessing = true;
-                // Выполняем действие на участке
+                bool success = false;
                 switch (action)
                 {
-                    case GardenTool.ToolAction.DigHole:
-                        currentPlot.DigHole();
+                    case ToolAction.DigHole:
+                        success = currentPlot.DigHole();
                         break;
-                    case GardenTool.ToolAction.Rake:
-                        currentPlot.TillSoil();
+                    case ToolAction.Rake:
+                        success = currentPlot.TillSoil();
                         break;
-                    case GardenTool.ToolAction.Water:
-                        currentPlot.Water();
+                    case ToolAction.Water:
+                        success = currentPlot.Water();
                         break;
                 }
-                // Визуальный и звуковой фидбек
-                if (progressInstance != null) Destroy(progressInstance);
-                // Сбрасываем таймер и участок, чтобы не повторять
-                currentPlot = null;
-                timer = 0f;
-                isProcessing = false;
+                if (success)
+                {
+                    Debug.Log($"РРЅСЃС‚СЂСѓРјРµРЅС‚ {action} РІС‹РїРѕР»РЅРёР» РґРµР№СЃС‚РІРёРµ, СѓРЅРёС‡С‚РѕР¶Р°РµРј {toolRoot.name}");
+                    Destroy(toolRoot); // СѓРЅРёС‡С‚РѕР¶Р°РµРј РІРµСЃСЊ РёРЅСЃС‚СЂСѓРјРµРЅС‚
+                }
+                else
+                {
+                    Debug.Log("Р”РµР№СЃС‚РІРёРµ РЅРµ РІС‹РїРѕР»РЅРµРЅРѕ (СѓСЃР»РѕРІРёСЏ РЅРµ СЃРѕР±Р»СЋРґРµРЅС‹)");
+                    timer = 0f;
+                    isProcessing = false;
+                }
             }
         }
         else
         {
-            // Если инструмент не в руке или убрали с участка – сбрасываем
             timer = 0f;
-            if (progressInstance != null) Destroy(progressInstance);
             currentPlot = null;
             isProcessing = false;
         }
@@ -69,25 +71,18 @@ public class ToolTriggerZone : MonoBehaviour
         if (other.CompareTag("Plot") && grab != null && grab.isSelected)
         {
             currentPlot = other.GetComponent<GardenPlot>();
-            if (currentPlot != null && !isProcessing)
+            if (currentPlot != null && currentPlot.isActive)
             {
                 timer = 0f;
-                // Показать индикатор (создать кружок над участком или на инструменте)
-                if (progressCirclePrefab != null)
-                {
-                    progressInstance = Instantiate(progressCirclePrefab, transform.position, Quaternion.identity);
-                    progressInstance.transform.SetParent(transform); // привязать к инструменту или к участку
-                }
             }
         }
     }
 
     private void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Plot") && other.gameObject.GetComponent<GardenPlot>() == currentPlot)
+        if (other.CompareTag("Plot") && other.GetComponent<GardenPlot>() == currentPlot)
         {
             timer = 0f;
-            if (progressInstance != null) Destroy(progressInstance);
             currentPlot = null;
         }
     }

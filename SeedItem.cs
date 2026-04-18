@@ -7,7 +7,6 @@ public class SeedItem : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        // Попадание в контейнер
         ContainerMemory container = collision.gameObject.GetComponent<ContainerMemory>();
         if (container != null && !container.hasSeed)
         {
@@ -15,17 +14,8 @@ public class SeedItem : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-
-        // Попадание в горшок (только для трав, не требующих стратификации)
         PotMemory pot = collision.gameObject.GetComponent<PotMemory>();
-        if (pot != null && !requiresStratification)
-        {
-            pot.AddSeed(seedType);
+        if (pot != null && pot.AddSeedFromSeedItem(seedType))
             Destroy(gameObject);
-        }
-        else if (pot != null && requiresStratification)
-        {
-            Debug.Log($"Семя {seedType} требует стратификации. Сначала поместите его в контейнер с торфом и в холодильник.");
-        }
     }
 }

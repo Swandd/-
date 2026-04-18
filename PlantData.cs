@@ -1,20 +1,19 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-// Ётот атрибут создаст пункт меню "VR Garden/Plant Data" в окне Project
 [CreateAssetMenu(fileName = "NewPlant", menuName = "VR Garden/Plant Data")]
 public class PlantData : ScriptableObject
 {
-    public string plantName;          // "¬ишн€"
-    public string taskDescription;    // "¬есеннее дерево с красными плодами"
-    public Season season;             // Spring, Summer, Autumn
-    public int dayToPlant;            // день посадки (2..10)
-    public GameObject grownPlantPrefab; // модель взрослого растени€
-    public List<GardenAction> requiredActions; // список действий дл€ посадки
-    public AudioClip taskVoice;
+    public string plantName;               // Ќазвание растени€
+    public string taskDescription;         // ќписание дл€ задани€
+    public Season season;                  // сезон
+    public int dayToPlant;                 // ƒень посадки
+    public GameObject grownPlantPrefab;    // ћодель взрослого растени€
+    public GameObject seedlingPrefab;      // ћодель рассады
+    public List<GardenAction> requiredActions;
+    public AudioClip taskVoice;            // ќзвучка задани€
 }
 
-// Ёти перечислени€ (enum) нужны дл€ удобного выбора параметров в инспекторе
 public enum Season { Spring, Summer, Autumn }
 
 public enum GardenAction

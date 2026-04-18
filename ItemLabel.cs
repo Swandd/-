@@ -6,9 +6,9 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 public class ItemLabel : MonoBehaviour
 {
     [Header("Настройка подписи")]
-    public GameObject labelPrefab;   // перетащите сюда префаб с TextMeshPro (3D)
-    public string displayName = "Предмет"; // название на русском
-    public Vector3 labelOffset = new Vector3(0, 0.3f, 0); // смещение относительно объекта
+    public GameObject labelPrefab;
+    public string displayName = "Предмет";
+    public Vector3 labelOffset = new Vector3(0, 0.3f, 0);
 
     private GameObject labelInstance;
     private XRGrabInteractable grab;

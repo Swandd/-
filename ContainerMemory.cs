@@ -1,11 +1,11 @@
 using UnityEngine;
-using static PotMemory;
 
 public class ContainerMemory : MonoBehaviour
 {
     public bool hasSeed = false;
     public bool hasPeat = false;
     public bool stratified = false;
+    public bool isWatered = false;
     public string seedType = null;
     public bool requiresStratification = false;
 
@@ -14,7 +14,7 @@ public class ContainerMemory : MonoBehaviour
         hasSeed = true;
         seedType = type;
         requiresStratification = requires;
-        Debug.Log($"В контейнер добавлено семя: {type}, стратификация нужна: {requires}");
+        Debug.Log($"В контейнер добавлено семя: {type}");
     }
 
     public void AddPeat()
@@ -23,81 +23,48 @@ public class ContainerMemory : MonoBehaviour
         Debug.Log("Добавлен болотный торф");
     }
 
+    public bool Water()
+    {
+        if (!hasSeed || !hasPeat)
+        {
+            Debug.Log("Сначала добавьте семя и торф");
+            return false;
+        }
+        if (isWatered)
+        {
+            Debug.Log("Уже полито");
+            return false;
+        }
+        isWatered = true;
+        Debug.Log("Контейнер полит водой");
+        return true;
+    }
+
     public void Stratify()
     {
-        if (hasSeed && hasPeat && !stratified)
+        if (hasSeed && hasPeat && isWatered && !stratified)
         {
             stratified = true;
             Debug.Log("Стратификация завершена");
+        }
+        else
+        {
+            Debug.Log("Не хватает семени, торфа или полива");
         }
     }
 
     public bool TransferSeedToPot(PotMemory pot)
     {
-        if (!hasSeed)
-        {
-            Debug.Log("В контейнере нет семени");
-            return false;
-        }
-        if (requiresStratification && !stratified)
-        {
-            Debug.Log("Семечко ещё не прошло стратификацию!");
-            return false;
-        }
-        if (pot == null)
-        {
-            Debug.Log("Нет горшка для посадки");
-            return false;
-        }
-        if (!pot.hasSoilMix)
-        {
-            Debug.Log("В горшке неправильная почвенная смесь для этого растения");
-            return false;
-        }
-        if (pot.hasSeed)
-        {
-            Debug.Log("В горшке уже есть семечко");
-            return false;
-        }
-
-        // Проверка типа горшка
-        if (seedType == "Cherry" || seedType == "Apple")
-        {
-            if (pot.potType != PotType.Large)
-            {
-                Debug.Log("Для деревьев нужен большой горшок");
-                return false;
-            }
-        }
-        else if (seedType == "Raspberry" || seedType == "Currant")
-        {
-            if (pot.potType != PotType.Medium)
-            {
-                Debug.Log("Для кустарников нужен средний горшок");
-                return false;
-            }
-        }
-        else
-        {
-            if (pot.potType != PotType.Small)
-            {
-                Debug.Log("Для трав и цветов нужен маленький горшок");
-                return false;
-            }
-        }
-
-        pot.AddSeed(seedType);
+        if (!stratified) { Debug.Log("Семя не прошло стратификацию"); return false; }
+        if (!pot.AddSeedFromContainer(seedType)) return false;
         Destroy(gameObject);
-        Debug.Log($"Семечко {seedType} пересажено в горшок");
+        Debug.Log($"Семя {seedType} пересажено в горшок");
         return true;
     }
 
     private void OnCollisionEnter(Collision collision)
     {
         PotMemory pot = collision.gameObject.GetComponent<PotMemory>();
-        if (pot != null)
-        {
-            TransferSeedToPot(pot);
-        }
+        if (pot != null) TransferSeedToPot(pot);
     }
 }
